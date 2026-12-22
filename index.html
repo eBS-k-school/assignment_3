@@ -7,6 +7,7 @@
   <title>TASK BOMB | 課題管理カレンダー</title>
   <link rel="icon" href="image/blast.svg">
   <link rel="stylesheet" href="style.css">
+  <script src="effects.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -21,9 +22,17 @@
   <main class="app">
     <header class="hero">
       <h1><img src="image/logo.svg" alt="TASK BOMB"><span>課題管理カレンダー</span></h1>
-      <img class="blast" src="image/blast.svg" alt="">
+
     </header>
     <div class="panels">
+      <div class="panel entry">
+        <form id="todo-form">
+          <input id="todo-input" type="text" maxlength="100" autocomplete="off" required>
+          <button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>追加</button>
+        </form>
+        <p id="warning" role="alert" hidden></p>
+        <span id="notice" role="status"></span>
+      </div>
       <section class="panel calendar" aria-labelledby="month">
         <div class="bar">
           <h2><svg aria-hidden="true"><use href="#calendar"/></svg><span id="month" aria-live="polite"></span></h2>
@@ -45,11 +54,6 @@
           <h2 id="todo-heading"><svg aria-hidden="true"><use href="#bolt"/></svg><span id="date-title"></span></h2>
           <button id="all" aria-pressed="false">すべて表示</button>
         </div>
-        <form id="todo-form">
-          <input id="todo-input" type="text" maxlength="100" autocomplete="off" required>
-          <button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>追加</button>
-        </form>
-        <p id="warning" role="alert" hidden></p>
         <div class="progress">
           <span id="count" role="status"></span>
           <div class="track"><div id="meter"></div></div>
@@ -61,7 +65,7 @@
             <g transform="rotate(-10 40 36)" stroke-width="3.5">
               <rect x="18" y="13" width="43" height="52" rx="6"/>
               <rect x="30" y="8" width="19" height="10" rx="3" fill="#1c1c24"/>
-              <path d="m29 40 7 7 14-16" stroke="var(--yellow)"/>
+              <path d="m29 40 7 7 14-16" stroke="var(--accent)"/>
               <path d="M8 20 4 15M8 33H2M67 19l6-6M69 29h7"/>
             </g>
           </svg>
@@ -77,6 +81,6 @@
       <button class="delete"><svg aria-hidden="true"><use href="#trash"/></svg></button>
     </li>
   </template>
-  <div id="boom" aria-hidden="true"><strong>BOOM!</strong></div>
+  <canvas id="boom" aria-hidden="true" hidden></canvas>
 </body>
 </html>

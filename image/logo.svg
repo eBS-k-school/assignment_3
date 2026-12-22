@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 118">
   <defs>
     <linearGradient id="gold" x2="0" y2="1">
-      <stop stop-color="#ffe953"/><stop offset=".6" stop-color="#ffcb12"/><stop offset="1" stop-color="#ffa20a"/>
+      <stop stop-color="#ffdb82"/><stop offset=".6" stop-color="#ff8810"/><stop offset="1" stop-color="#ed4603"/>
     </linearGradient>
     <g id="task" fill-rule="evenodd">
       <path d="M0 0H62V23H44V92H17V23H0Z"/>
@@ -22,7 +22,7 @@
     <use href="#words" y="8" fill="#08070b" stroke="#08070b" stroke-width="13" stroke-linejoin="round"/>
     <use href="#words" y="6" fill="#f54b15" stroke="#08070b" stroke-width="4"/>
     <use href="#words" stroke="#08070b" stroke-width="5"/>
-    <use href="#task" fill="#fff9e9"/>
+    <use href="#task" fill="#fffaf3"/>
     <use href="#bomb" x="284" fill="url(#gold)"/>
     <path fill="#100e13" d="M17 68L34 62L17 66ZM72 42L90 32L69 40ZM124 22L153 19L125 20ZM188 84L171 86L189 82ZM236 5L226 11L219 14ZM271 76L246 79L273 73ZM279 40L304 37L280 37ZM398 79L430 74L420 78ZM429 12L448 7L425 15ZM533 70L508 75L530 69ZM576 21L560 29L579 17Z"/>
   </g>

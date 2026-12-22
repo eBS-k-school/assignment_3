@@ -47,9 +47,19 @@ function dateKey(date) {
 }
 
 function selectDay(date) {
+  const changedMonth = date.getMonth() !== selected.getMonth() || date.getFullYear() !== selected.getFullYear();
+  const direction = date < selected ? -1 : 1;
   selected = date;
   showAll = false;
   render();
+  if (changedMonth) {
+    animateChange(days, [
+      { transform: 'translateX(' + direction * 22 + 'px)', opacity: .35 },
+      { transform: 'none', opacity: 1 }
+    ]);
+  }
+  pulse(days.children[selected.getDate() - 1]);
+  revealTasks(direction);
 }
 
 function moveMonth(step) {
@@ -65,7 +75,20 @@ byId('today').onclick = () => selectDay(new Date());
 byId('all').onclick = () => {
   showAll = !showAll;
   render();
+  revealTasks();
 };
+
+let noticeTimer;
+function notifyAdded() {
+  const notice = byId('notice');
+  clearTimeout(noticeTimer);
+  notice.textContent = '✓ ' + (selected.getMonth() + 1) + '月' + selected.getDate() + '日に追加しました';
+  notice.getAnimations().forEach(animation => {
+    animation.currentTime = 0;
+    animation.play();
+  });
+  noticeTimer = setTimeout(() => notice.textContent = '', 1500);
+}
 
 input.oninput = () => input.setCustomValidity('');
 byId('todo-form').onsubmit = event => {
@@ -79,7 +102,14 @@ byId('todo-form').onsubmit = event => {
   const todo = { id: crypto.randomUUID(), text, date: dateKey(selected), completed: false };
   if (save([...todos, todo])) {
     input.value = '';
-    input.focus();
+    if (matchMedia('(max-width: 820px)').matches) input.blur();
+    else input.focus();
+    notifyAdded();
+    pulse(days.children[selected.getDate() - 1]);
+    animateChange(list.lastElementChild, [
+      { opacity: 0, transform: 'translateY(-14px)', backgroundColor: '#874411' },
+      { opacity: 1, transform: 'none', backgroundColor: 'transparent' }
+    ], 380);
   }
 };
 
@@ -127,13 +157,33 @@ function taskRow(todo, index) {
     }
     const current = list.children[index];
     current.querySelector('input').focus({ preventScroll: true });
+    pulse(current.querySelector('input'));
     if (completed) explode(current);
+    else animateChange(current, [
+      { transform: 'translateX(-10px)', opacity: .55 },
+      { transform: 'none', opacity: 1 }
+    ]);
   };
   const remove = row.querySelector('.delete');
   remove.setAttribute('aria-label', todo.text + 'を削除');
   remove.onclick = () => {
     if (confirm('「' + todo.text + '」を削除しますか？')) {
-      save(todos.filter(item => item !== todo));
+      const box = row.getBoundingClientRect();
+      if (!save(todos.filter(item => item !== todo))) return;
+      if (!reducedMotion.matches) {
+        // 削除処理は先に確定し、表示だけを短く残す。
+        row.inert = true;
+        Object.assign(row.style, {
+          position: 'fixed', top: box.top + 'px', left: box.left + 'px',
+          margin: 0, width: box.width + 'px', pointerEvents: 'none'
+        });
+        document.body.append(row);
+        const exit = row.animate([
+          { opacity: 1 }, { opacity: 0, transform: 'translateX(16px) scale(.92)' }
+        ], 220);
+        exit.onfinish = exit.oncancel = () => row.remove();
+      }
+      revealTasks();
     }
   };
   return row;
@@ -155,19 +205,4 @@ function render() {
   byId('meter').style.width = (visible.length ? complete / visible.length * 100 : 0) + '%';
   list.replaceChildren(...visible.map(taskRow));
   byId('empty-message').hidden = visible.length > 0;
-}
-
-function explode(row) {
-  const boom = byId('boom');
-  const box = row.getBoundingClientRect();
-  boom.style.left = box.left + box.width / 2 + 'px';
-  boom.style.top = Math.max(75, Math.min(innerHeight - 75, box.top + box.height / 2)) + 'px';
-  boom.getAnimations().forEach(animation => animation.cancel());
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  boom.animate([
-    { transform: 'scale(.15) rotate(-18deg)', opacity: 0 },
-    { transform: 'scale(1.1) rotate(-7deg)', opacity: 1, offset: .19 },
-    { transform: 'scale(1) rotate(-9deg)', opacity: 1, offset: .63 },
-    { transform: 'scale(1.18) rotate(-7deg)', opacity: 0 }
-  ], { duration: 740, easing: 'ease-out' });
 }
