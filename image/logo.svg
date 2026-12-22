@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 118">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe953"/><stop offset=".6" stop-color="#ffcb12"/><stop offset="1" stop-color="#ffa20a"/>
+    </linearGradient>
+    <g id="task" fill-rule="evenodd">
+      <path d="M0 0H62V23H44V92H17V23H0Z"/>
+      <path d="M73 0H111L127 92H99L97 76H83L81 92H54ZM90 20L85 57H95Z"/>
+      <path d="M141 0H184L195 12V33H168V21H156V34L195 51V80L183 92H140L129 81V57H156V71H168V59L129 41V12Z"/>
+      <path d="M201 0H228V35L243 0H272L249 44L272 92H241L228 58V92H201Z"/>
+    </g>
+    <path id="b" fill-rule="evenodd" d="M0 0H53L64 11V36L55 45L65 54V81L54 92H0ZM27 20V36H38V20ZM27 55V72H39V55Z"/>
+    <g id="bomb">
+      <use href="#b"/>
+      <path fill-rule="evenodd" d="M82 0H125L137 12V80L125 92H82L70 80V12ZM97 21V71H110V21Z"/>
+      <path d="M143 0H176L185 41L194 0H227V92H202V45L192 92H177L167 45V92H143Z"/>
+      <use href="#b" x="233"/>
+    </g>
+    <g id="words"><use href="#task"/><use href="#bomb" x="284"/></g>
+  </defs>
+  <g transform="translate(27 8) skewX(-12) scale(.9 1)">
+    <use href="#words" y="8" fill="#08070b" stroke="#08070b" stroke-width="13" stroke-linejoin="round"/>
+    <use href="#words" y="6" fill="#f54b15" stroke="#08070b" stroke-width="4"/>
+    <use href="#words" stroke="#08070b" stroke-width="5"/>
+    <use href="#task" fill="#fff9e9"/>
+    <use href="#bomb" x="284" fill="url(#gold)"/>
+    <path fill="#100e13" d="M17 68L34 62L17 66ZM72 42L90 32L69 40ZM124 22L153 19L125 20ZM188 84L171 86L189 82ZM236 5L226 11L219 14ZM271 76L246 79L273 73ZM279 40L304 37L280 37ZM398 79L430 74L420 78ZM429 12L448 7L425 15ZM533 70L508 75L530 69ZM576 21L560 29L579 17Z"/>
+  </g>
+</svg>
