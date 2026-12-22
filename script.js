@@ -3,6 +3,12 @@ const byId = id => document.getElementById(id);
 const input = byId('todo-input');
 const days = byId('days');
 const list = byId('todo-list');
+const archive = byId('archive');
+archive.ontoggle = () => {
+  if (archive.open) animateChange(byId('completed-list'), [
+    { transform: 'translateY(-10px)', opacity: .4 }, { transform: 'none', opacity: 1 }
+  ]);
+};
 const weekdays = '日月火水木金土';
 
 let selected = new Date();
@@ -155,14 +161,26 @@ function taskRow(todo, index) {
       check.checked = !completed;
       return;
     }
-    const current = list.children[index];
-    current.querySelector('input').focus({ preventScroll: true });
-    pulse(current.querySelector('input'));
-    if (completed) explode(current);
-    else animateChange(current, [
-      { transform: 'translateX(-10px)', opacity: .55 },
-      { transform: 'none', opacity: 1 }
-    ]);
+    if (completed) {
+      archive.open = false;
+      const nextRow = list.children[index];
+      const focus = nextRow?.querySelector('input') || byId('archive-title');
+      focus.focus({ preventScroll: true });
+      if (!reducedMotion.matches) {
+        // 完了状態は保存済み。元の行だけを演出の間、同じ位置に残す。
+        row.inert = true;
+        row.classList.add('burning');
+        list.insertBefore(row, nextRow || null);
+        explode(row);
+      }
+    } else {
+      const restored = Array.from(list.children).find(item => item.dataset.id === todo.id);
+      restored.querySelector('input').focus({ preventScroll: true });
+      animateChange(restored, [
+        { transform: 'translateX(-10px)', opacity: .55 },
+        { transform: 'none', opacity: 1 }
+      ]);
+    }
   };
   const remove = row.querySelector('.delete');
   remove.setAttribute('aria-label', todo.text + 'を削除');
@@ -186,6 +204,7 @@ function taskRow(todo, index) {
       revealTasks();
     }
   };
+  row.dataset.id = todo.id;
   return row;
 }
 
@@ -199,10 +218,17 @@ function render() {
   input.setAttribute('aria-label', input.placeholder);
 
   const visible = showAll ? todos : todos.filter(todo => todo.date === dateKey(selected));
-  const complete = visible.filter(todo => todo.completed).length;
+  const finished = visible.filter(todo => todo.completed);
+  const pending = visible.filter(todo => !todo.completed);
+  const complete = finished.length;
   byId('count').textContent = '残り ' + (visible.length - complete) + ' 件';
   byId('done').textContent = complete + ' / ' + visible.length + ' 完了';
   byId('meter').style.width = (visible.length ? complete / visible.length * 100 : 0) + '%';
-  list.replaceChildren(...visible.map(taskRow));
-  byId('empty-message').hidden = visible.length > 0;
+  list.replaceChildren(...pending.map(taskRow));
+  byId('completed-list').replaceChildren(...finished.map(taskRow));
+  archive.hidden = complete === 0;
+  if (archive.hidden) archive.open = false;
+  byId('archive-title').textContent = '完了済み（' + complete + '件）';
+  byId('empty-message').hidden = pending.length > 0;
+  byId('empty-message').querySelector('p').textContent = complete ? 'すべての課題が完了しました！' : '課題はありません';
 }

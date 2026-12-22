@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#101015">
   <title>TASK BOMB | 課題管理カレンダー</title>
   <link rel="icon" href="image/blast.svg">
-  <link rel="stylesheet" href="style.css">
-  <script src="effects.js" defer></script>
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="effects.js?v=3" defer></script>
+  <script src="script.js?v=3" defer></script>
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -71,6 +71,11 @@
           </svg>
           <p>課題はありません</p>
         </div>
+        <details id="archive" hidden>
+          <summary id="archive-title"></summary>
+          <p>チェックを外すと未完了に戻ります。</p>
+          <ul id="completed-list"></ul>
+        </details>
       </section>
     </div>
     <footer>課題はこのブラウザに保存されます。</footer>

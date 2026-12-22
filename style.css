@@ -232,6 +232,13 @@ input:checked + .details .text { text-decoration: line-through; color: #aaaab6; 
 #empty-message { text-align: center; color: var(--muted); margin: 52px auto; font-weight: bold; }
 #empty-message svg { width: 74px; height: 68px; color: #767685; }
 #empty-message p { margin: 8px 0; }
+#archive { margin-top: 18px; border-top: 1px solid var(--line); }
+#archive summary { padding: 14px 0 4px; min-height: 44px; cursor: pointer; font-weight: bold; color: var(--green); }
+#archive p { color: var(--muted); font-size: 13px; margin: 4px 0; }
+#completed-list { margin-top: 8px; }
+#todo-list:has(.burning) + #empty-message { display: none; }
+.burning { pointer-events: none; overflow: hidden; }
+.burning input:checked + .details .text { color: inherit; text-decoration: none; }
 footer { text-align: center; color: var(--muted); padding: 28px 0; font-size: 12px; }
 #boom {
   position: fixed;

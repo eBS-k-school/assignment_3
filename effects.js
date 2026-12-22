@@ -54,11 +54,11 @@ const pixels = fire.createImageData(320, 320);
 let turbulence;
 let frameId;
 
-function drawFire(t, seed) {
+function drawFire(t, seed, height) {
   const scale = .08 + .92 * (1 - Math.exp(-12 * t));
   const lift = t * 72;
   const drift = Math.floor(t * 55);
-  const cooling = Math.max(0, t - .22) * 1.23;
+  const cooling = Math.min(.27, Math.max(0, t - .21) * 1.3) + Math.max(0, t - 1.04) * 1.65;
   const data = pixels.data;
   for (let j = 0, i = 0; j < 320; j++) {
     const y = j - 160;
@@ -77,23 +77,21 @@ function drawFire(t, seed) {
     }
   }
   fire.putImageData(pixels, 0, 0);
-  const radius = 200 * scale;
-  ctx.globalAlpha = Math.min(1, (1.33 - t) * 1.8);
-  ctx.drawImage(flame, -radius, -radius - lift, 2 * radius, 2 * radius);
+  // 点火時に膨らんだ炎を細く絞り、行の右端まで燃え進ませる。
+  const burst = Math.max(0, 1 - t * 1.85);
+  const width = (93 + burst * 210) * scale;
+  const radius = Math.max(125 + burst * 165, height * 1.05) * scale;
+  ctx.globalAlpha = Math.min(1, (1.52 - t) * 3);
+  ctx.drawImage(flame, -width, -radius - lift * .42, 2 * width, 2 * radius);
 }
 
 function explode(row) {
   if (reducedMotion.matches) return;
   cancelAnimationFrame(frameId);
   turbulence ??= createTurbulence();
-  const box = row.getBoundingClientRect();
   const size = Math.min(760, innerWidth * 1.6);
-  const center = Math.max(95, Math.min(innerHeight - 85, box.top + box.height / 2));
   blastCanvas.width = blastCanvas.height = 800;
-  Object.assign(blastCanvas.style, {
-    width: size + 'px', height: size + 'px',
-    top: center - size / 2 + 'px', left: box.left + (box.width - size) / 2 + 'px'
-  });
+  blastCanvas.style.width = blastCanvas.style.height = size + 'px';
   blastCanvas.hidden = false;
   ctx.translate(400, 400);
   const seed = Math.floor(Math.random() * 512);
@@ -114,14 +112,28 @@ function explode(row) {
   function draw(now) {
     const t = Math.max(0, (now - start) / 1000);
     ctx.clearRect(-400, -400, 800, 800);
-    if (t >= 1.33 || reducedMotion.matches) {
+    if (t >= 1.52 || !row.isConnected || reducedMotion.matches) {
       blastCanvas.hidden = true;
+      row.remove();
       return;
+    }
+    const box = row.getBoundingClientRect();
+    const progress = Math.min(1, t / 1.23);
+    const edge = progress * (box.width + 32) - 16;
+    const center = Math.max(24, edge);
+    blastCanvas.style.left = box.left + center - size / 2 + 'px';
+    blastCanvas.style.top = box.top + (box.height - size) / 2 + 'px';
+    row.style.maskImage = 'linear-gradient(90deg, transparent ' + (edge - 10) + 'px, black ' + (edge + 10) + 'px)';
+    if (t >= 1.23 && !row.getAnimations().length) {
+      row.animate([
+        { height: box.height + 'px' },
+        { height: '0', marginTop: '0', paddingBlock: '0', borderWidth: '0' }
+      ], { duration: 265, easing: 'ease-in-out', fill: 'forwards' });
     }
     ctx.globalAlpha = Math.exp(-3.7 * t);
     ctx.fillStyle = light;
     ctx.fillRect(-305, -305, 610, 610);
-    drawFire(t, seed);
+    drawFire(t, seed, box.height * 800 / size);
     // 火の粉は空気抵抗で減速し、重力で下へ落ちる。
     const distance = (1 - Math.exp(-2.8 * t)) / 2.8;
     const tail = Math.min(t, .036) * Math.exp(-2.8 * t);
